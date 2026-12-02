@@ -1331,7 +1331,7 @@ position: absolute;
  <div class="card-group group-right">
  <div class="parts-stack">
  <div class="home-card color-red"><span class="top-tag">阝</span><span class="center-kanji">阝</span><span class="bottom-tag">Kozato</span></div>
- <div class="home-card color-blue" style="margin-top:-18px;"><span class="top-tag">反</span><span class="center-kanji">反</span><span class="bottom-tag">han</span></div>
+ <div class="home-card color-blue" style="margin-top:-18px;"><span class="top-tag">反</span><span class="center-kanji">反</span><span class="bottom-tag">Han</span></div>
  </div>
  <div class="arrow-icon">➔</div>
  <div class="home-card color-red" style="margin-top:20px;"><span class="top-tag">阪</span><span class="center-kanji">阪</span><span class="bottom-tag">Saka</span></div>
@@ -1530,7 +1530,7 @@ position: absolute;
  </div>
 
  <ul class="rule-list">
- <li><ruby>手札<rt>てふだ</rt></ruby>のパーツを<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わせて<ruby>漢字<rt>かんじ</rt></ruby>を作る</li>
+ <li><ruby>手札<rt>てふだ</rt></ruby>のパーツを<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わせて<ruby>漢字<rt>かんじ</rt></ruby>を作る（最大3枚）</li>
  <li><ruby>完成<rt>かんせい</rt></ruby>後のカードの<ruby>色<rt>いろ</rt></ruby>は<ruby>部首<rt>ぶしゅ</rt></ruby>の色になる</li>
  <li><ruby>色<rt>いろ</rt></ruby>が同じ、または同じパーツがあれば出せる</li>
  <li><strong style="color:#fde047;">特殊カードが場の時は、色・部首関係なく何でもOK！</strong></li>
@@ -2244,7 +2244,6 @@ function findAvailablePlayerMove() {
  const hand = players[0];
  if (!hand || hand.length === 0) return null;
 
- // ドロー被弾待ち中
  if (pendingDrawCount > 0) {
  const counterIdx = hand.findIndex(c => c.type === 'SPECIAL' && (c.effect === 'DRAW2' || c.effect === 'DRAW4'));
  if (counterIdx > -1) {
@@ -2257,7 +2256,6 @@ function findAvailablePlayerMove() {
  const topBushuKey = wildSpecifiedBushu || (topCard ? topCard.bushu : '氵');
  const topColorClass = isFieldSpecialFree ? 'color-special' : getBushuColorClass(topBushuKey);
 
- // 2枚組み合わせで出せる漢字を探す
  for (let i = 0; i < hand.length; i++) {
  if (hand[i].type === 'SPECIAL') continue;
  for (let j = i + 1; j < hand.length; j++) {
@@ -2287,7 +2285,6 @@ function findAvailablePlayerMove() {
  }
  }
 
- // 3枚組み合わせもチェック（湖・温など）
  for (let i = 0; i < hand.length; i++) {
  if (hand[i].type === 'SPECIAL') continue;
  for (let j = i + 1; j < hand.length; j++) {
@@ -2318,7 +2315,6 @@ function findAvailablePlayerMove() {
  }
  }
 
- // 特殊カードがあるか
  const spIdx = hand.findIndex(c => c.type === 'SPECIAL');
  if (spIdx > -1) {
  return { type: 'SPECIAL', indices: [spIdx], card: hand[spIdx] };
@@ -2393,17 +2389,14 @@ function requestPlayerHint() {
  }
 
  if (hintStepCount === 1) {
- // 1回目：方向性ヒント
  hintedCardIndex = -1;
  renderUI();
  showHintToast(`💡 <b>ヒント1/3</b>：${reasonText}漢字が作れるよ！手札を見比べてみよう！`);
  } else if (hintStepCount === 2) {
- // 2回目：読み＆枚数ヒント
  hintedCardIndex = -1;
  renderUI();
  showHintToast(`💡 <b>ヒント2/3</b>：作れる漢字の音読みは<b>「${k.yomi}」</b>！全部で<b>${k.parts.length}枚</b>のパーツを使うよ！`);
  } else {
- // 3回目：視覚アシスト（1枚目を光らせる）
  const bushuIdx = move.indices.find(idx => players[0][idx] && players[0][idx].value === k.bushu);
  hintedCardIndex = (bushuIdx !== undefined) ? bushuIdx : move.indices[0];
  renderUI();
@@ -2422,7 +2415,7 @@ const TUTORIAL_STEPS = [
  {
  badge: 'STEP 1 / 8',
  title: 'パーツを合体させて漢字を作ろう！',
- desc: '手札のパーツを<em>2枚以上</em>つなげて漢字を作り、場に出します。<br>指差し中の「<em>氵</em>」と「<em>青</em>」をタップして選び、「<em>カードを確定</em>」を押そう！',
+ desc: '手札のパーツを<em>2枚〜3枚</em>つなげて漢字を作り、場に出します。<br>指差し中の「<em>氵</em>」と「<em>青</em>」をタップして選び、「<em>カードを確定</em>」を押そう！',
  actionType: 'PLAY_COMBO',
  targetKanji: '清',
  targetCardValues: ['氵', '青'],
@@ -2675,7 +2668,6 @@ function advanceTutorialStep() {
  return;
  }
 
- // STEP 4（index 3）開始時：特殊カード体験＆色・部首フリー体験用の手札にセット
  if (tutorialStepIndex === 3) {
  players[0] = [
  { type: 'PART', value: '言', bushu: '言' },
@@ -3060,7 +3052,7 @@ const selectedCards = selectedIndices.map(i => players[0][i]).filter(Boolean);
  msgL2.innerText = '※単体出し専用';
  msgL2.style.color = '#ef4444';
  } else if (selectedCards.length < 2) {
- msgL1.innerText = isFieldSpecial ? '色・部首フリー！' : '2枚以上選択';
+ msgL1.innerText = isFieldSpecial ? '色・部首フリー！' : '2〜3枚選択';
  msgL2.innerText = isFieldSpecial ? '好きな漢字を作ろう！' : 'してください！';
  msgL2.style.color = isFieldSpecial ? '#fde047' : '#ef4444';
  } else {
@@ -3074,7 +3066,7 @@ const selectedCards = selectedIndices.map(i => players[0][i]).filter(Boolean);
  previewPill.classList.remove('hidden');
  }
  } else {
- msgL1.innerText = 'うーん…';
+ msgL1.innerText = selectedCards.length === 3 ? '※最大3枚まで' : 'うーん…';
  msgL2.innerText = '漢字にならないかも？';
  msgL2.style.color = '#fb923c';
  if (previewPill) {
@@ -3152,18 +3144,34 @@ function toggleCardSelect(index) {
  }
 
  if (clickedCard.type === 'SPECIAL') {
+ // 特殊カードは1枚だけ選択可能
  selectedIndices = selectedIndices.includes(index) ? [] : [index];
  } else {
+ // 通常カード選択時は特殊カードの選択を解除
  selectedIndices = selectedIndices.filter(i => players[0][i] && players[0][i].type !== 'SPECIAL');
  const pos = selectedIndices.indexOf(index);
- if (pos > -1) selectedIndices.splice(pos, 1);
- else selectedIndices.push(index);
+ if (pos > -1) {
+ selectedIndices.splice(pos, 1);
+ } else {
+ // 通常カードは最大3枚まで（4枚以上は選択できない）
+ if (selectedIndices.length >= 3) {
+ const msgL1 = document.getElementById('msg-line1');
+ const msgL2 = document.getElementById('msg-line2');
+ if (msgL1 && msgL2) {
+ msgL1.innerText = '※最大3枚まで！';
+ msgL2.innerText = '4枚以上は選べません';
+ msgL2.style.color = '#ef4444';
+ }
+ return;
+ }
+ selectedIndices.push(index);
+ }
  }
  renderUI();
 }
 
 function findMatchingKanji(partValues) {
- if (!partValues || partValues.length < 2) return null;
+ if (!partValues || partValues.length < 2 || partValues.length > 3) return null;
  const sortedInput = [...partValues].sort().join('');
  return KANJI_MASTER_POOL.find(k => [...k.parts].sort().join('') === sortedInput);
 }
@@ -3171,6 +3179,7 @@ function findMatchingKanji(partValues) {
 function checkPlayedCardsValid(selectedCards) {
  if (!selectedCards || selectedCards.length === 0) return false;
  if (selectedCards.length < 2 && selectedCards[0].type !== 'SPECIAL') return false;
+ if (selectedCards.length > 3) return false;
  if (selectedCards.some(c => c.type === 'SPECIAL') && selectedCards.length > 1) return false;
 
  if (pendingDrawCount > 0) {
@@ -3261,7 +3270,14 @@ function submitSelectedCards() {
  }
 
  if (selectedCards.length < 2 && selectedCards[0].type !== 'SPECIAL') {
- triggerSpecialCutin('⚠️ 1枚出し不可', '通常カードは2枚以上で合体させてください');
+ triggerSpecialCutin('⚠️ 1枚出し不可', '通常カードは2〜3枚で合体させてください');
+ return;
+ }
+
+ if (selectedCards.length > 3) {
+ triggerSpecialCutin('⚠️ 枚数オーバー', '一度に出せるのは最大3枚までです');
+ selectedIndices = [];
+ renderUI();
  return;
  }
 
@@ -3615,6 +3631,24 @@ if (hand.some(c => c.type === 'SPECIAL')) return true;
  const hasCommon = activeParts.length === 0 || match2.parts.some(p => activeParts.includes(p));
  const isSameBushu = (matchedBushuKey === topBushuKey) || (matchedColor === topColorClass);
  if (hasCommon || isSameBushu) return true;
+ }
+ }
+ }
+
+ for (let i = 0; i < hand.length; i++) {
+ for (let j = i + 1; j < hand.length; j++) {
+ for (let k = j + 1; k < hand.length; k++) {
+ const match3 = findMatchingKanji([hand[i].value, hand[j].value, hand[k].value]);
+ if (match3) {
+ if (isFieldSpecialFree) return true;
+ const bushuPartCard = [hand[i], hand[j], hand[k]].find(c => c.value === match3.bushu);
+ const matchedBushuKey = bushuPartCard ? bushuPartCard.bushu : match3.bushu;
+ const matchedColor = getBushuColorClass(matchedBushuKey);
+
+ const hasCommon = activeParts.length === 0 || match3.parts.some(p => activeParts.includes(p));
+ const isSameBushu = (matchedBushuKey === topBushuKey) || (matchedColor === topColorClass);
+ if (hasCommon || isSameBushu) return true;
+ }
  }
  }
  }
