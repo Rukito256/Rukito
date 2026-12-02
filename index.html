@@ -2240,6 +2240,34 @@ function showHintToast(htmlText) {
  }, 6000);
 }
 
+// 完成した漢字が現在の場の条件（通常・特殊フリー・ワイルド指定部首）を満たしているか判定する共通ヘルパー
+function canKanjiPlayOnField(matchedKanji, selectedCards) {
+ // 1. ワイルドカード（「変」）で部首が指定されている場合：その指定部首を含む（またはその部首の）漢字のみ出せる！
+ if (wildSpecifiedBushu) {
+ const bushuPartCard = selectedCards.find(c => c.value === matchedKanji.bushu);
+ const matchedBushuKey = bushuPartCard ? bushuPartCard.bushu : matchedKanji.bushu;
+ return (matchedBushuKey === wildSpecifiedBushu) || matchedKanji.parts.includes(wildSpecifiedBushu);
+ }
+
+ // 2. 場が特殊カード（ワイルド未指定）の時は、部首やカードの色に関係なく合体できる漢字なら何でも出せる
+ if (topCard && topCard.type === 'SPECIAL') {
+ return true;
+ }
+
+ // 3. 通常時：部首の色が同じ、または場の漢字と共通するパーツを持っていれば出せる
+ const topBushuKey = topCard ? topCard.bushu : '氵';
+ const topColorClass = getBushuColorClass(topBushuKey);
+
+ const bushuPartCard = selectedCards.find(c => c.value === matchedKanji.bushu);
+ const matchedBushuKey = bushuPartCard ? bushuPartCard.bushu : matchedKanji.bushu;
+ const matchedBushuColor = getBushuColorClass(matchedBushuKey);
+
+ const isSameBushuColor = (matchedBushuKey === topBushuKey) || (matchedBushuColor === topColorClass);
+ const hasCommonPart = (activeParts.length === 0) || matchedKanji.parts.some(p => activeParts.includes(p));
+
+ return isSameBushuColor || hasCommonPart;
+}
+
 function findAvailablePlayerMove() {
  const hand = players[0];
  if (!hand || hand.length === 0) return null;
@@ -2252,7 +2280,7 @@ function findAvailablePlayerMove() {
  return { type: 'MUST_DRAW' };
  }
 
- const isFieldSpecialFree = (topCard && topCard.type === 'SPECIAL');
+ const isFieldSpecialFree = (topCard && topCard.type === 'SPECIAL' && !wildSpecifiedBushu);
  const topBushuKey = wildSpecifiedBushu || (topCard ? topCard.bushu : '氵');
  const topColorClass = isFieldSpecialFree ? 'color-special' : getBushuColorClass(topBushuKey);
 
@@ -2261,26 +2289,25 @@ function findAvailablePlayerMove() {
  for (let j = i + 1; j < hand.length; j++) {
  if (hand[j].type === 'SPECIAL') continue;
  const matched = findMatchingKanji([hand[i].value, hand[j].value]);
- if (matched) {
+ if (matched && canKanjiPlayOnField(matched, [hand[i], hand[j]])) {
  const bushuPartCard = [hand[i], hand[j]].find(c => c.value === matched.bushu);
  const matchedBushuKey = bushuPartCard ? bushuPartCard.bushu : matched.bushu;
  const matchedColor = getBushuColorClass(matchedBushuKey);
 
  const sharedParts = activeParts.filter(p => matched.parts.includes(p));
- const hasCommon = isFieldSpecialFree || (activeParts.length === 0) || sharedParts.length > 0;
  const isSameColor = isFieldSpecialFree || (matchedBushuKey === topBushuKey) || (matchedColor === topColorClass);
 
- if (hasCommon || isSameColor) {
  return {
  type: 'COMBO',
  indices: [i, j],
  kanjiObj: matched,
  colorClass: matchedColor,
  isFieldSpecialFree: isFieldSpecialFree,
+ isWildRestricted: !!wildSpecifiedBushu,
+ wildBushu: wildSpecifiedBushu,
  isSameColor: isSameColor,
  sharedParts: sharedParts
  };
- }
  }
  }
  }
@@ -2292,24 +2319,23 @@ function findAvailablePlayerMove() {
  for (let k = j + 1; k < hand.length; k++) {
  if (hand[k].type === 'SPECIAL') continue;
  const matched = findMatchingKanji([hand[i].value, hand[j].value, hand[k].value]);
- if (matched) {
+ if (matched && canKanjiPlayOnField(matched, [hand[i], hand[j], hand[k]])) {
  const bushuPartCard = [hand[i], hand[j], hand[k]].find(c => c.value === matched.bushu);
  const matchedBushuKey = bushuPartCard ? bushuPartCard.bushu : matched.bushu;
  const matchedColor = getBushuColorClass(matchedBushuKey);
  const sharedParts = activeParts.filter(p => matched.parts.includes(p));
- const hasCommon = isFieldSpecialFree || (activeParts.length === 0) || sharedParts.length > 0;
  const isSameColor = isFieldSpecialFree || (matchedBushuKey === topBushuKey) || (matchedColor === topColorClass);
- if (hasCommon || isSameColor) {
  return {
  type: 'COMBO',
  indices: [i, j, k],
  kanjiObj: matched,
  colorClass: matchedColor,
  isFieldSpecialFree: isFieldSpecialFree,
+ isWildRestricted: !!wildSpecifiedBushu,
+ wildBushu: wildSpecifiedBushu,
  isSameColor: isSameColor,
  sharedParts: sharedParts
  };
- }
  }
  }
  }
@@ -2377,7 +2403,9 @@ function requestPlayerHint() {
  if (move.type === 'COMBO') {
  const k = move.kanjiObj;
  let reasonText = '';
- if (move.isFieldSpecialFree) {
+ if (move.isWildRestricted) {
+ reasonText = `指定部首「${move.wildBushu}」を使って`;
+ } else if (move.isFieldSpecialFree) {
  reasonText = `今は特殊カードの後なので色・部首フリー！手札のパーツだけで`;
  } else if (move.sharedParts && move.sharedParts.length > 0) {
  reasonText = `場と同じパーツ「${move.sharedParts[0]}」を使って`;
@@ -2457,7 +2485,7 @@ const TUTORIAL_STEPS = [
  {
  badge: 'STEP 6 / 8',
  title: '特殊カードの後は「色・部首フリー」で何でも出せる！',
- desc: '場が特殊カードの時は、<em>部首や色に関係なく</em>合体できる漢字なら何でも出せます！<br>まったく違う色の「<em>言</em>」と「<em>寺</em>」を選んで「<em>詩</em>」を出してみよう！',
+ desc: '場が特殊カードの時は、<em>部首や色に関係なく</em>合体できる漢字なら何でも出せます！<br>まったく違う部首の「<em>言</em>」と「<em>寺</em>」を選んで「<em>詩</em>」を出してみよう！',
  actionType: 'PLAY_COMBO',
  targetKanji: '詩',
  targetCardValues: ['言', '寺'],
@@ -2473,10 +2501,10 @@ const TUTORIAL_STEPS = [
  {
  badge: 'STEP 8 / 8',
  title: '最後の仕上げ！手札を0枚にして勝利しよう！',
- desc: 'いよいよラスト！残りの「<em>氵</em>」と「<em>中</em>」を組み合わせて「<em>沖</em>」を作り、手札を0枚にしてあがろう！',
+ desc: '場の「詩（青色）」と同じ<em>青色の部首「亻」</em>と「<em>吏</em>」を組み合わせて「<em>使</em>」を作り、手札を0枚にしてあがろう！',
  actionType: 'PLAY_COMBO',
- targetKanji: '沖',
- targetCardValues: ['氵', '中'],
+ targetKanji: '使',
+ targetCardValues: ['亻', '吏'],
  showNextBtn: false
  }
 ];
@@ -2668,12 +2696,13 @@ function advanceTutorialStep() {
  return;
  }
 
+ // STEP 4（山札を引く）開始時の手札：STEP 6で「詩（言＋寺）」、STEP 8で場の「詩（青色）」に繋げて出せる「使（亻＋吏）」を用意
  if (tutorialStepIndex === 3) {
  players[0] = [
  { type: 'PART', value: '言', bushu: '言' },
  { type: 'PART', value: '寺', bushu: '言' },
- { type: 'PART', value: '氵', bushu: '氵' },
- { type: 'PART', value: '中', bushu: '氵' }
+ { type: 'PART', value: '亻', bushu: '亻' },
+ { type: 'PART', value: '吏', bushu: '亻' }
  ];
  deck = [
  { type: 'PART', value: '火', bushu: '禾' },
@@ -3008,7 +3037,7 @@ const isFieldSpecial = (topCard && topCard.type === 'SPECIAL');
  topCardEl.classList.add(topColorClass);
 
  if (centerMatEl) {
- centerMatEl.classList.toggle('special-free-mode', isFieldSpecial);
+ centerMatEl.classList.toggle('special-free-mode', isFieldSpecial && !wildSpecifiedBushu);
  }
 
  // 場のカードの出せる条件ナビ＆分解パーツ表示を更新
@@ -3016,10 +3045,7 @@ const isFieldSpecial = (topCard && topCard.type === 'SPECIAL');
  if (breakdownEl) {
  breakdownEl.classList.remove('special-free-badge');
  if (wildSpecifiedBushu) {
- const cClass = getBushuColorClass(wildSpecifiedBushu);
- const cChip = COLOR_CHIP_CLASS[cClass] || 'chip-green';
- const cName = COLOR_NAME_JP[cClass] || '同じ色';
- breakdownEl.innerHTML = `<span>出せる条件:</span><span class="color-chip ${cChip}">${cName}</span><span>or</span><span class="part-chip">${wildSpecifiedBushu}</span>`;
+ breakdownEl.innerHTML = `<span>出せる条件: 指定部首</span><span class="part-chip">${wildSpecifiedBushu}</span><span>のみ！</span>`;
  } else if (isFieldSpecial) {
  breakdownEl.classList.add('special-free-badge');
  breakdownEl.innerHTML = `<span>🌈 特殊カード効果中：色・部首フリー！（合体できれば何でもOK）</span>`;
@@ -3052,18 +3078,38 @@ const selectedCards = selectedIndices.map(i => players[0][i]).filter(Boolean);
  msgL2.innerText = '※単体出し専用';
  msgL2.style.color = '#ef4444';
  } else if (selectedCards.length < 2) {
+ if (wildSpecifiedBushu) {
+ msgL1.innerText = `指定部首「${wildSpecifiedBushu}」`;
+ msgL2.innerText = '2〜3枚選択！';
+ msgL2.style.color = '#fde047';
+ } else {
  msgL1.innerText = isFieldSpecial ? '色・部首フリー！' : '2〜3枚選択';
  msgL2.innerText = isFieldSpecial ? '好きな漢字を作ろう！' : 'してください！';
  msgL2.style.color = isFieldSpecial ? '#fde047' : '#ef4444';
+ }
  } else {
  const matchedPreview = findMatchingKanji(selectedCards.map(c => c.value));
  if (matchedPreview) {
+ const isPlayable = canKanjiPlayOnField(matchedPreview, selectedCards);
+ if (isPlayable) {
  msgL1.innerText = '合体成功！';
  msgL2.innerText = `「${matchedPreview.kanji}（${matchedPreview.yomi}）」完成！`;
  msgL2.style.color = '#4ade80';
  if (previewPill) {
  previewPill.innerText = `✨「${matchedPreview.kanji}（${matchedPreview.yomi}）」ができる！`;
  previewPill.classList.remove('hidden');
+ }
+ } else {
+ msgL1.innerText = '⚠️ 条件不一致';
+ msgL2.innerText = wildSpecifiedBushu ? `部首「${wildSpecifiedBushu}」が必要！` : '場に出せません！';
+ msgL2.style.color = '#fb923c';
+ if (previewPill) {
+ previewPill.innerText = wildSpecifiedBushu
+ ? `⚠️「${matchedPreview.kanji}」は指定部首「${wildSpecifiedBushu}」ではありません`
+ : `⚠️「${matchedPreview.kanji}」は場の色・パーツと合いません`;
+ previewPill.classList.add('invalid-warn');
+ previewPill.classList.remove('hidden');
+ }
  }
  } else {
  msgL1.innerText = selectedCards.length === 3 ? '※最大3枚まで' : 'うーん…';
@@ -3196,22 +3242,7 @@ function checkPlayedCardsValid(selectedCards) {
  const matchedKanji = findMatchingKanji(values);
  if (!matchedKanji) return false;
 
- // 場が特殊カードの時は、部首やカードの色に関係なく合体できる漢字なら何でも出せる！
- if (topCard && topCard.type === 'SPECIAL') {
- return true;
- }
-
- const topBushuKey = wildSpecifiedBushu || (topCard ? topCard.bushu : '氵');
- const topColorClass = getBushuColorClass(topBushuKey);
-
- const bushuPartCard = selectedCards.find(c => c.value === matchedKanji.bushu);
- const matchedBushuKey = bushuPartCard ? bushuPartCard.bushu : matchedKanji.bushu;
- const matchedBushuColor = getBushuColorClass(matchedBushuKey);
-
- const isSameBushuColor = (matchedBushuKey === topBushuKey) || (matchedBushuColor === topColorClass);
- const hasCommonPart = (activeParts.length === 0) || matchedKanji.parts.some(p => activeParts.includes(p));
-
- return isSameBushuColor || hasCommonPart;
+ return canKanjiPlayOnField(matchedKanji, selectedCards);
 }
 
 function triggerPenaltyWarning() {
@@ -3241,7 +3272,7 @@ function submitSelectedCards() {
  if (step.actionType === 'PLAY_COMBO') {
  const values = selectedCards.map(c => c.value);
  const matched = findMatchingKanji(values);
- if (!matched || matched.kanji !== step.targetKanji) {
+ if (!matched || matched.kanji !== step.targetKanji || !checkPlayedCardsValid(selectedCards)) {
  showTutorialHintBanner(`指差し中の「${step.targetCardValues.join('」と「')}」の2枚を選んで確定しよう！`);
  return;
  }
@@ -3615,22 +3646,11 @@ function checkPlayerHasAnyValidCombo() {
  
 if (hand.some(c => c.type === 'SPECIAL')) return true;
 
- const isFieldSpecialFree = (topCard && topCard.type === 'SPECIAL');
- const topBushuKey = wildSpecifiedBushu || (topCard ? topCard.bushu : '氵');
- const topColorClass = isFieldSpecialFree ? 'color-special' : getBushuColorClass(topBushuKey);
-
  for (let i = 0; i < hand.length; i++) {
  for (let j = i + 1; j < hand.length; j++) {
  const match2 = findMatchingKanji([hand[i].value, hand[j].value]);
- if (match2) {
- if (isFieldSpecialFree) return true;
- const bushuPartCard = [hand[i], hand[j]].find(c => c.value === match2.bushu);
- const matchedBushuKey = bushuPartCard ? bushuPartCard.bushu : match2.bushu;
- const matchedColor = getBushuColorClass(matchedBushuKey);
-
- const hasCommon = activeParts.length === 0 || match2.parts.some(p => activeParts.includes(p));
- const isSameBushu = (matchedBushuKey === topBushuKey) || (matchedColor === topColorClass);
- if (hasCommon || isSameBushu) return true;
+ if (match2 && canKanjiPlayOnField(match2, [hand[i], hand[j]])) {
+ return true;
  }
  }
  }
@@ -3639,15 +3659,8 @@ if (hand.some(c => c.type === 'SPECIAL')) return true;
  for (let j = i + 1; j < hand.length; j++) {
  for (let k = j + 1; k < hand.length; k++) {
  const match3 = findMatchingKanji([hand[i].value, hand[j].value, hand[k].value]);
- if (match3) {
- if (isFieldSpecialFree) return true;
- const bushuPartCard = [hand[i], hand[j], hand[k]].find(c => c.value === match3.bushu);
- const matchedBushuKey = bushuPartCard ? bushuPartCard.bushu : match3.bushu;
- const matchedColor = getBushuColorClass(matchedBushuKey);
-
- const hasCommon = activeParts.length === 0 || match3.parts.some(p => activeParts.includes(p));
- const isSameBushu = (matchedBushuKey === topBushuKey) || (matchedColor === topColorClass);
- if (hasCommon || isSameBushu) return true;
+ if (match3 && canKanjiPlayOnField(match3, [hand[i], hand[j], hand[k]])) {
+ return true;
  }
  }
  }
@@ -3712,25 +3725,13 @@ return;
  }
  }
 
- const isFieldSpecialFree = (topCard && topCard.type === 'SPECIAL');
- const topBushuKey = wildSpecifiedBushu || (topCard ? topCard.bushu : '氵');
- const topColorClass = isFieldSpecialFree ? 'color-special' : getBushuColorClass(topBushuKey);
-
  for (let i = 0; i < hand.length; i++) {
  if (hand[i].type === 'SPECIAL') continue;
  for (let j = i + 1; j < hand.length; j++) {
  if (hand[j].type === 'SPECIAL') continue;
 
  const match2 = findMatchingKanji([hand[i].value, hand[j].value]);
- if (match2) {
- const bushuPartCard = [hand[i], hand[j]].find(c => c.value === match2.bushu);
- const matchedBushuKey = bushuPartCard ? bushuPartCard.bushu : match2.bushu;
- const matchedColor = getBushuColorClass(matchedBushuKey);
-
- const hasCommon = isFieldSpecialFree || activeParts.length === 0 || match2.parts.some(p => activeParts.includes(p));
- const isSameBushu = isFieldSpecialFree || (matchedBushuKey === topBushuKey) || (matchedColor === topColorClass);
- 
-if (hasCommon || isSameBushu) {
+ if (match2 && canKanjiPlayOnField(match2, [hand[i], hand[j]])) {
  const played = [hand[j], hand[i]];
  hand.splice(j, 1); hand.splice(i, 1);
  if (hand.length <= 2 && !bushuDeclared[cpuIdx] && Math.random() < 0.85) {
@@ -3739,7 +3740,6 @@ if (hasCommon || isSameBushu) {
  processPlayedCards(played, cpuIdx);
  checkWinOrNextTurn();
  return;
- }
  }
  }
  }
@@ -3762,14 +3762,7 @@ if (hasCommon || isSameBushu) {
  for (let j = i + 1; j < hand.length; j++) {
  if (hand[j].type === 'SPECIAL') continue;
  const match2 = findMatchingKanji([hand[i].value, hand[j].value]);
- if (match2) {
- const bushuPartCard = [hand[i], hand[j]].find(c => c.value === match2.bushu);
- const matchedBushuKey = bushuPartCard ? bushuPartCard.bushu : match2.bushu;
- const matchedColor = getBushuColorClass(matchedBushuKey);
-
- const hasCommon = isFieldSpecialFree || activeParts.length === 0 || match2.parts.some(p => activeParts.includes(p));
- const isSameBushu = isFieldSpecialFree || (matchedBushuKey === topBushuKey) || (matchedColor === topColorClass);
- if (hasCommon || isSameBushu) {
+ if (match2 && canKanjiPlayOnField(match2, [hand[i], hand[j]])) {
  const played = [hand[j], hand[i]];
  hand.splice(j, 1); hand.splice(i, 1);
  if (hand.length <= 2 && !bushuDeclared[cpuIdx] && Math.random() < 0.85) {
@@ -3778,7 +3771,6 @@ if (hasCommon || isSameBushu) {
  processPlayedCards(played, cpuIdx);
  checkWinOrNextTurn();
  return;
- }
  }
  }
  }
