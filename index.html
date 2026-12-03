@@ -635,7 +635,7 @@ font-weight: bold; color: #111827; position: relative; border: 2.5px solid #ffff
  top: 6px;
  left: 50%;
  transform: translateX(-50%);
- width: 660px;
+ width: 690px;
  background: linear-gradient(135deg, rgba(15, 23, 42, 0.97) 0%, rgba(30, 27, 75, 0.97) 100%);
  border: 2.5px solid #fbbf24;
  border-radius: 18px;
@@ -686,10 +686,10 @@ font-weight: bold; color: #111827; position: relative; border: 2.5px solid #ffff
  color: #fde047;
  }
  .tut-step-desc {
- font-size: 11.5px;
+ font-size: 11px;
  font-weight: bold;
  color: #f8fafc;
- line-height: 1.35;
+ line-height: 1.38;
  }
  .tut-step-desc em {
  font-style: normal;
@@ -1531,7 +1531,7 @@ position: absolute;
 
  <ul class="rule-list">
  <li><ruby>手札<rt>てふだ</rt></ruby>のパーツを<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わせて<ruby>漢字<rt>かんじ</rt></ruby>を作る（最大3枚）</li>
- <li><ruby>完成<rt>かんせい</rt></ruby>後のカードの<ruby>色<rt>いろ</rt></ruby>は<ruby>部首<rt>ぶしゅ</rt></ruby>の色になる</li>
+ <li><ruby>部首<rt>ぶしゅ</rt></ruby>と<ruby>旁<rt>つくり</rt></ruby>の色が違っても<strong style="color:#4ade80;">部首の色が優先</strong>される</li>
  <li><ruby>色<rt>いろ</rt></ruby>が同じ、または同じパーツがあれば出せる</li>
  <li><strong style="color:#fde047;">特殊カードが場の時は、色・部首関係なく何でもOK！</strong></li>
  <li><ruby>間違<rt>まちが</rt></ruby>えるとペナルティでカードを1枚引く</li>
@@ -2451,8 +2451,8 @@ const TUTORIAL_STEPS = [
  },
  {
  badge: 'STEP 2 / 8',
- title: 'つながり①：場と「同じ色」なら出せる！',
- desc: '完成した漢字は「部首の色（今は緑色）」になります。<br>場と同じ<em>緑色</em>の部首「<em>木</em>」と「<em>主</em>」を選んで、「<em>柱</em>」を出してみよう！',
+ title: '重要ルール：部首と旁の色が違っても「部首の色」が優先！',
+ desc: '部首と旁の色が違っても<em>部首の色が優先</em>されます！<br><em>緑色の部首「木」</em>と<em>青色の旁「主」</em>を組み合わせると<em>緑色の「柱」</em>になり、場の緑色と同じなので出せるよ！',
  actionType: 'PLAY_COMBO',
  targetKanji: '柱',
  targetCardValues: ['木', '主'],
@@ -2541,11 +2541,12 @@ function startTutorialMode() {
  topCard = { type: 'PART', value: '湯', bushu: '氵' };
  activeParts = ['氵', '昜'];
 
+ // STEP 2で「木（緑色）」と「主（青色）」のように部首と旁の色が違う組み合わせになるよう設定
  players[0] = [
  { type: 'PART', value: '氵', bushu: '氵' },
  { type: 'PART', value: '青', bushu: '氵' },
  { type: 'PART', value: '木', bushu: '木' },
- { type: 'PART', value: '主', bushu: '木' },
+ { type: 'PART', value: '主', bushu: '亻' },
  { type: 'PART', value: '亻', bushu: '亻' },
  { type: 'PART', value: '主', bushu: '亻' }
  ];
