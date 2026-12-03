@@ -645,6 +645,15 @@ font-weight: bold; color: #111827; position: relative; border: 2.5px solid #ffff
  align-items: center;
  gap: 12px;
  z-index: 420;
+ transition: top 0.25s ease, bottom 0.25s ease;
+ }
+ /* 模擬対戦パート中はCPUの顔や手札が見えるようにガイドを画面中央下寄りに配置 */
+ #tutorial-guide-panel.sim-battle-pos {
+ top: auto;
+ bottom: 118px;
+ width: 650px;
+ border-color: #38bdf8;
+ box-shadow: 0 8px 30px rgba(0, 0, 0, 0.9), 0 0 22px rgba(56, 189, 248, 0.75);
  }
  .tut-guide-avatar {
  width: 48px;
@@ -679,6 +688,11 @@ font-weight: bold; color: #111827; position: relative; border: 2.5px solid #ffff
  padding: 2px 8px;
  border-radius: 10px;
  border: 1px solid #fef08a;
+ white-space: nowrap;
+ }
+ .tut-step-badge.sim-badge {
+ background: linear-gradient(90deg, #ec4899 0%, #8b5cf6 100%);
+ border-color: #fbcfe8;
  }
  .tut-step-title {
  font-size: 13px;
@@ -713,6 +727,7 @@ font-weight: bold; color: #111827; position: relative; border: 2.5px solid #ffff
  cursor: pointer;
  box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
  white-space: nowrap;
+ animation: tutPulse 0.9s infinite alternate;
  }
  .btn-tut-next:hover { transform: scale(1.05); }
  .btn-tut-exit {
@@ -1181,7 +1196,7 @@ position: absolute;
  </div>
  <div class="tut-guide-body">
  <div class="tut-step-header">
- <span class="tut-step-badge" id="tut-step-badge">STEP 1 / 8</span>
+ <span class="tut-step-badge" id="tut-step-badge">STEP 1 / 9</span>
  <span class="tut-step-title" id="tut-step-title">パーツを合体させて漢字を作ろう！</span>
  </div>
  <div class="tut-step-desc" id="tut-step-desc">手札の「氵」と「青」をタップして選び、「カードを確定」を押してみよう！</div>
@@ -1201,8 +1216,8 @@ position: absolute;
  <div class="welcome-tut-title">✨ はじめて遊びますか？ ✨</div>
  <div class="welcome-tut-desc">
  パーツをつなげて漢字を作るカードバトルです！<br>
- 実際の画面を触りながら学べる<strong style="color:#38bdf8;">チュートリアル（約1分）</strong>で<br>
- ルールと特殊カードの使い方を試してみませんか？
+ 基本操作と模擬対戦を体験できる<strong style="color:#38bdf8;">チュートリアル（約1分）</strong>で<br>
+ ルールと試合の流れを試してみませんか？
  </div>
  <div class="welcome-tut-btns">
  <button class="btn-welcome-yes" onclick="acceptWelcomeTutorial()">🎓 チュートリアルを始める</button>
@@ -1490,11 +1505,11 @@ position: absolute;
  <div class="how-to-card-title">どうやって<ruby>遊<rt>あそ</rt></ruby>ぶの？</div>
  <div class="how-to-card-content">
  <div class="card1-desc">
- <ruby>手札<rt>てふだ</rt></ruby>のパーツを<ruby>選<rt>えら</rt></ruby>んで、つなげて<ruby>漢字<rt>かんじ</rt></ruby>を作ろう！
+ <ruby>手札<rt>てふだ</rt></ruby>のパーツを2枚か3枚<ruby>選<rt>えら</rt></ruby>んで、<ruby>漢字<rt>かんじ</rt></ruby>を作ろう！
  </div>
 
  <div class="step-flow">
- <div class="step-item"><span class="step-num">1</span><span>パーツ選択</span></div>
+ <div class="step-item"><span class="step-num">1</span><span>2〜3枚選択</span></div>
  <span style="color:#38bdf8; font-size:12px;">➔</span>
  <div class="step-item"><span class="step-num">2</span><span>組み合わせ</span></div>
  <span style="color:#38bdf8; font-size:12px;">➔</span>
@@ -1515,7 +1530,7 @@ position: absolute;
  <div class="char-comment-avatar" id="avatar-box-howto-c1">
  <img id="img-howto-c1-char" class="char-avatar-img" src="images/player.png" alt="キャラ1" onerror="handleImageError(this, 'player')">
  </div>
- <div class="char-comment-txt">パーツをつなげると<br>ひとつの漢字になるよ！</div>
+ <div class="char-comment-txt">パーツを2枚か3枚つなげると<br>ひとつの漢字になるよ！</div>
  </div>
  </div>
  </div>
@@ -1530,7 +1545,7 @@ position: absolute;
  </div>
 
  <ul class="rule-list">
- <li><ruby>手札<rt>てふだ</rt></ruby>のパーツを<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わせて<ruby>漢字<rt>かんじ</rt></ruby>を作る（最大3枚）</li>
+ <li><ruby>手札<rt>てふだ</rt></ruby>のパーツを2枚か3枚<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わせて<ruby>漢字<rt>かんじ</rt></ruby>を作る</li>
  <li><ruby>部首<rt>ぶしゅ</rt></ruby>と<ruby>旁<rt>つくり</rt></ruby>の色が違っても<strong style="color:#4ade80;">部首の色が優先</strong>される</li>
  <li><ruby>色<rt>いろ</rt></ruby>が同じ、または同じパーツがあれば出せる</li>
  <li><strong style="color:#fde047;">特殊カードが場の時は、色・部首関係なく何でもOK！</strong></li>
@@ -2353,7 +2368,7 @@ function requestPlayerHint() {
  if (isGameOver || isWildSelecting) return;
 
  if (isTutorialMode) {
- showHintToast('💡 上の黄色いガイドと指差しアイコンのとおりに操作してみよう！');
+ showHintToast('💡 ガイドの案内と指差しアイコンのとおりに操作してみよう！');
  return;
  }
 
@@ -2434,74 +2449,92 @@ function requestPlayerHint() {
 }
 
 /* =========================================================
-   実践型チュートリアル管理システム（全8ステップ）
+   ハイブリッド型チュートリアル管理システム
+   前半（STEP 1〜4）：基本操作体験（2枚・3枚合体・部首色優先・山札＆特殊）
+   後半（STEP 5〜9）：CPU模擬対戦（大事な場面で一時停止して実戦体験）
    ========================================================= */
 let isTutorialMode = false;
 let tutorialStepIndex = 0;
 
 const TUTORIAL_STEPS = [
  {
- badge: 'STEP 1 / 8',
- title: 'パーツを合体させて漢字を作ろう！',
- desc: '手札のパーツを<em>2枚〜3枚</em>つなげて漢字を作り、場に出します。<br>指差し中の「<em>氵</em>」と「<em>青</em>」をタップして選び、「<em>カードを確定</em>」を押そう！',
+ badge: '前半 1/4【基本】',
+ isSimBattle: false,
+ title: 'パーツを2枚か3枚選んで漢字を作ろう！',
+ desc: '手札のパーツを<em>2枚か3枚</em>つなげて漢字を作ります。<br>まずは「<em>氵</em>」と「<em>青</em>」をタップして選び、「<em>カードを確定</em>」を押そう！',
  actionType: 'PLAY_COMBO',
  targetKanji: '清',
  targetCardValues: ['氵', '青'],
  showNextBtn: false
  },
  {
- badge: 'STEP 2 / 8',
- title: '重要ルール：部首と旁の色が違っても「部首の色」が優先！',
- desc: '部首と旁の色が違っても<em>部首の色が優先</em>されます！<br><em>緑色の部首「木」</em>と<em>青色の旁「主」</em>を組み合わせると<em>緑色の「柱」</em>になり、場の緑色と同じなので出せるよ！',
+ badge: '前半 2/4【色ルール】',
+ isSimBattle: false,
+ title: '部首と旁の色が違っても「部首の色」が優先！',
+ desc: '部首と旁の色が違っても<em>部首の色が優先</em>されます！<br><em>緑色の部首「木」</em>と<em>青色の旁「主」</em>を合わせると<em>緑色の「柱」</em>になり、場の緑色と同じなので出せるよ！',
  actionType: 'PLAY_COMBO',
  targetKanji: '柱',
  targetCardValues: ['木', '主'],
  showNextBtn: false
  },
  {
- badge: 'STEP 3 / 8',
- title: 'つながり②：色が違っても「同じパーツ」ならOK！',
- desc: '次は青色カードですが、場の「柱（木＋主）」と<em>同じパーツ「主」</em>を持っています！<br>「<em>亻</em>」と「<em>主</em>」を選んで「<em>住</em>」を出してみよう！',
+ badge: '前半 3/4【3枚合体】',
+ isSimBattle: false,
+ title: '3枚合体＆同じパーツがあれば色違いでもOK！',
+ desc: '次は青色の部首「氵」ですが、場の「柱」と<em>同じ部首の仲間</em>ではありません。でも<em>3枚</em>の「<em>氵</em>」「<em>古</em>」「<em>月</em>」を合体させると「<em>湖</em>」が完成します！<br>（※「氵」は場の「湯」と同じ水系・または色違いでもパーツ共通で出せるよ！）',
  actionType: 'PLAY_COMBO',
- targetKanji: '住',
- targetCardValues: ['亻', '主'],
+ targetKanji: '湖',
+ targetCardValues: ['氵', '古', '月'],
  showNextBtn: false
  },
  {
- badge: 'STEP 4 / 8',
- title: '出せる組み合わせがない時は「山札」を引く！',
- desc: '今の手札では漢字が作れません。そんな時は右上の<em>山札</em>をタップしてカードを1枚引こう！',
+ badge: '前半 4/4【山札＆特殊】',
+ isSimBattle: false,
+ title: '出せない時は山札！特殊カードは1枚で出せる！',
+ desc: '今の手札では漢字が作れません。右上の<em>山札</em>を引こう！<br>引いた<em>特殊カード</em>は1枚だけで出せて、次は<em>色・部首フリー</em>になります！',
  actionType: 'DRAW_DECK',
  showNextBtn: false
  },
  {
- badge: 'STEP 5 / 8',
- title: '1枚だけで出せる「特殊カード」！',
- desc: '虹色の特殊カードは合体なしで<em>1枚だけ</em>で場に出せます！<br>「<em>飛（スキップ）</em>」をタップして選び、「<em>カードを確定</em>」を押してみよう！',
- actionType: 'PLAY_SPECIAL',
- targetEffect: 'SKIP',
+ badge: '後半 1/5【模擬対戦】',
+ isSimBattle: true,
+ title: 'ここからはCPUと模擬対戦！相手のターンに注目',
+ desc: '実際の対戦ではCPUも順番にパーツを合体させて場に出してきます。<br>まずは<em>CPU 1のターン</em>を見てみよう！（「次へ」を押すとCPUがカードを出します）',
+ actionType: 'PAUSE_INFO',
+ nextAction: 'CPU1_PLAY_COMBO',
+ showNextBtn: true
+ },
+ {
+ badge: '後半 2/5【模擬対戦】',
+ isSimBattle: true,
+ title: 'ピンチ！CPUから特殊カード（ドロー2）攻撃！',
+ desc: 'CPU 2が特殊カード「<em>引（ドロー2）</em>」を出してきました！<br>ドロー攻撃を受けたら、右上の<em>山札</em>をタップして2枚引こう！（※同じドローカードがあれば反撃もできます）',
+ actionType: 'DRAW_DECK',
  showNextBtn: false
  },
  {
- badge: 'STEP 6 / 8',
- title: '特殊カードの後は「色・部首フリー」で何でも出せる！',
- desc: '場が特殊カードの時は、<em>部首や色に関係なく</em>合体できる漢字なら何でも出せます！<br>まったく違う部首の「<em>言</em>」と「<em>寺</em>」を選んで「<em>詩</em>」を出してみよう！',
+ badge: '後半 3/5【模擬対戦】',
+ isSimBattle: true,
+ title: '自分のターン！残り2枚以下になる一手を打とう',
+ desc: 'ドロー後は再び特殊フリー状態です！今のうちに漢字を出して手札を減らそう。<br>「<em>言</em>」と「<em>寺</em>」を選んで「<em>詩</em>」を場に出してみよう！',
  actionType: 'PLAY_COMBO',
  targetKanji: '詩',
  targetCardValues: ['言', '寺'],
  showNextBtn: false
  },
  {
- badge: 'STEP 7 / 8',
- title: '重要！手札が2枚以下になったら「BŪSHU!」宣言！',
- desc: '手札が<em>2枚以下</em>になったら、右下の赤い「<em>BŪSHU!</em>」ボタンを必ず押そう！<br>（押し忘れると次の人に指摘されてペナルティ1枚になります！）',
+ badge: '後半 4/5【重要ルール】',
+ isSimBattle: true,
+ title: '手札が残り2枚！今すぐ「BŪSHU!」を宣言！',
+ desc: '手札が<em>2枚以下</em>になったら、必ず右下の赤い「<em>BŪSHU!</em>」ボタンを押そう！<br>押し忘れると次のCPUに指摘されて<em>ペナルティ1枚</em>引かされます！',
  actionType: 'DECLARE_BUSHU',
  showNextBtn: false
  },
  {
- badge: 'STEP 8 / 8',
- title: '最後の仕上げ！手札を0枚にして勝利しよう！',
- desc: '場の「詩（青色）」と同じ<em>青色の部首「亻」</em>と「<em>吏</em>」を組み合わせて「<em>使</em>」を作り、手札を0枚にしてあがろう！',
+ badge: '後半 5/5【模擬対戦】',
+ isSimBattle: true,
+ title: 'ラストアタック！手札を0枚にして勝利しよう！',
+ desc: '宣言バッチリ！場の「詩（青色）」と同じ<em>青色の部首「亻」</em>と「<em>吏</em>」を組み合わせて「<em>使</em>」を作り、手札を0枚にして模擬対戦に勝利しよう！',
  actionType: 'PLAY_COMBO',
  targetKanji: '使',
  targetCardValues: ['亻', '吏'],
@@ -2527,6 +2560,7 @@ function startTutorialMode() {
  wildSpecifiedBushu = null;
  resetPlayerHintState();
 
+ // チュートリアル専用の固定配色
  BUSHU_COLOR_MAP = {
  '氵': 'color-green',
  '木': 'color-green',
@@ -2538,26 +2572,46 @@ function startTutorialMode() {
  '竹': 'color-yellow'
  };
 
+ // 場の初期カード：「湯」（氵＋昜・緑色）
  topCard = { type: 'PART', value: '湯', bushu: '氵' };
  activeParts = ['氵', '昜'];
 
- // STEP 2で「木（緑色）」と「主（青色）」のように部首と旁の色が違う組み合わせになるよう設定
+ // 前半（STEP 1〜3）用の手札：
+ // STEP 1: 「氵」「青」→「清」（2枚合体）
+ // STEP 2: 「木（緑）」「主（青）」→「柱」（部首の色優先）
+ // STEP 3: 「氵（緑）」「古（緑）」「月（緑）」→「湖」（3枚合体＆「氵」共通パーツで場の緑「柱」にもつながるよう、STEP 3開始時に場の「柱」に「氵」を含めるか色を合わせる調整）
  players[0] = [
  { type: 'PART', value: '氵', bushu: '氵' },
  { type: 'PART', value: '青', bushu: '氵' },
  { type: 'PART', value: '木', bushu: '木' },
  { type: 'PART', value: '主', bushu: '亻' },
- { type: 'PART', value: '亻', bushu: '亻' },
- { type: 'PART', value: '主', bushu: '亻' }
+ { type: 'PART', value: '氵', bushu: '氵' },
+ { type: 'PART', value: '古', bushu: '氵' },
+ { type: 'PART', value: '月', bushu: '氵' }
  ];
- players[1] = [{ type: 'PART', value: '木', bushu: '木' }, { type: 'PART', value: '公', bushu: '木' }, { type: 'PART', value: '言', bushu: '言' }, { type: 'PART', value: '寺', bushu: '言' }];
- players[2] = [{ type: 'PART', value: '竹', bushu: '竹' }, { type: 'PART', value: '寺', bushu: '竹' }, { type: 'PART', value: '禾', bushu: '禾' }, { type: 'PART', value: '火', bushu: '禾' }];
- players[3] = [{ type: 'PART', value: '宀', bushu: '宀' }, { type: 'PART', value: '女', bushu: '宀' }, { type: 'PART', value: '扌', bushu: '扌' }, { type: 'PART', value: '丁', bushu: '扌' }];
+
+ // 模擬対戦用のCPU手札
+ players[1] = [
+ { type: 'PART', value: '木', bushu: '木' },
+ { type: 'PART', value: '公', bushu: '木' },
+ { type: 'PART', value: '言', bushu: '言' },
+ { type: 'PART', value: '記', bushu: '言' }
+ ];
+ players[2] = [
+ { type: 'SPECIAL', value: '引', effect: 'DRAW2' },
+ { type: 'PART', value: '竹', bushu: '竹' },
+ { type: 'PART', value: '寺', bushu: '竹' }
+ ];
+ players[3] = [
+ { type: 'PART', value: '宀', bushu: '宀' },
+ { type: 'PART', value: '女', bushu: '宀' },
+ { type: 'PART', value: '扌', bushu: '扌' }
+ ];
 
  deck = [
  { type: 'PART', value: '火', bushu: '禾' },
  { type: 'PART', value: '口', bushu: '禾' },
- { type: 'SPECIAL', value: '飛', effect: 'SKIP' }
+ { type: 'SPECIAL', value: '引', effect: 'DRAW2' }
  ];
 
  document.getElementById('home-screen').classList.add('hidden');
@@ -2566,9 +2620,13 @@ function startTutorialMode() {
  document.getElementById('zukan-modal').classList.add('hidden');
  document.getElementById('settings-screen').classList.add('hidden');
  document.getElementById('wild-modal').classList.add('hidden');
+
+ // 前半は基本練習に集中するためCPU表示を控えめに、後半でCPUを強調表示
  document.getElementById('cpu-container-group').style.visibility = 'hidden';
 
- document.getElementById('tutorial-guide-panel').classList.remove('hidden');
+ const guidePanel = document.getElementById('tutorial-guide-panel');
+ guidePanel.classList.remove('hidden');
+ guidePanel.classList.remove('sim-battle-pos');
  document.getElementById('timer-value-num').innerText = '練習';
 
  fitGameToScreen();
@@ -2581,7 +2639,9 @@ function startTutorialMode() {
 function exitTutorialMode() {
  isTutorialMode = false;
  clearTutorialHighlights();
- document.getElementById('tutorial-guide-panel').classList.add('hidden');
+ const guidePanel = document.getElementById('tutorial-guide-panel');
+ guidePanel.classList.add('hidden');
+ guidePanel.classList.remove('sim-battle-pos');
  document.getElementById('cpu-container-group').style.visibility = 'visible';
  returnToHome();
 }
@@ -2606,7 +2666,22 @@ function updateTutorialGuideUI() {
  const step = TUTORIAL_STEPS[tutorialStepIndex];
  if (!step) return;
 
- document.getElementById('tut-step-badge').innerText = step.badge;
+ const guidePanel = document.getElementById('tutorial-guide-panel');
+ const badgeEl = document.getElementById('tut-step-badge');
+ badgeEl.innerText = step.badge;
+
+ if (step.isSimBattle) {
+ guidePanel.classList.add('sim-battle-pos');
+ badgeEl.classList.add('sim-badge');
+ document.getElementById('cpu-container-group').style.visibility = 'visible';
+ document.getElementById('timer-value-num').innerText = '模擬戦';
+ } else {
+ guidePanel.classList.remove('sim-battle-pos');
+ badgeEl.classList.remove('sim-badge');
+ document.getElementById('cpu-container-group').style.visibility = 'hidden';
+ document.getElementById('timer-value-num').innerText = '練習';
+ }
+
  document.getElementById('tut-step-title').innerText = step.title;
  document.getElementById('tut-step-desc').innerHTML = step.desc;
 
@@ -2630,8 +2705,11 @@ function applyTutorialHighlights() {
  const submitBtn = document.getElementById('btn-submit');
  const deckBtn = document.getElementById('deck-stack-btn');
  const bushuBtn = document.getElementById('btn-bushu');
+ const nextBtn = document.getElementById('btn-tut-next');
 
- if (step.actionType === 'PLAY_COMBO') {
+ if (step.actionType === 'PAUSE_INFO') {
+ nextBtn.classList.add('tutorial-highlight');
+ } else if (step.actionType === 'PLAY_COMBO') {
  const needed = [...step.targetCardValues];
  let selectedCount = 0;
 
@@ -2662,19 +2740,6 @@ function applyTutorialHighlights() {
  } else if (step.actionType === 'DRAW_DECK') {
  deckBtn.classList.add('tutorial-highlight');
  addFingerPointer(deckBtn);
- } else if (step.actionType === 'PLAY_SPECIAL') {
- const spIdx = players[0].findIndex(c => c.type === 'SPECIAL' && c.effect === step.targetEffect);
- if (spIdx > -1) {
- if (!selectedIndices.includes(spIdx)) {
- if (handEls[spIdx]) {
- handEls[spIdx].classList.add('tutorial-highlight');
- addFingerPointer(handEls[spIdx]);
- }
- } else {
- submitBtn.classList.add('tutorial-highlight');
- addFingerPointer(submitBtn);
- }
- }
  } else if (step.actionType === 'DECLARE_BUSHU') {
  bushuBtn.classList.add('tutorial-highlight');
  addFingerPointer(bushuBtn);
@@ -2682,22 +2747,72 @@ function applyTutorialHighlights() {
 }
 
 function advanceTutorialStep() {
+ const currentStep = TUTORIAL_STEPS[tutorialStepIndex];
+
+ // STEP 5（PAUSE_INFO）で「次へ」を押した時：CPU 1が実際にカードを出し、続けてCPU 2がドロー2を出して一時停止する演出
+ if (currentStep && currentStep.actionType === 'PAUSE_INFO' && currentStep.nextAction === 'CPU1_PLAY_COMBO') {
+ clearTutorialHighlights();
+ document.getElementById('tutorial-guide-panel').classList.add('hidden');
+
+ // 1. CPU 1のターン演出（木＋公＝松 を場に出す）
+ turn = 1;
+ updateTurnDisplay();
+ setTimeout(() => {
+ players[1].splice(0, 2); // 残り2枚にする
+ bushuDeclared[1] = true;
+ triggerCpuPressBushuButton(1);
+ processPlayedCards([
+ { type: 'PART', value: '木', bushu: '木' },
+ { type: 'PART', value: '公', bushu: '木' }
+ ], 1);
+ renderUI();
+
+ // 2. 続いてCPU 2のターン演出（特殊カード「引（ドロー2）」を出してプレイヤーに攻撃！）
+ setTimeout(() => {
+ turn = 2;
+ updateTurnDisplay();
+ setTimeout(() => {
+ players[2].splice(0, 1);
+ processPlayedCards([{ type: 'SPECIAL', value: '引', effect: 'DRAW2' }], 2);
+ // プレイヤーのターンに戻して一時停止
+ turn = 0;
+ updateTurnDisplay();
+ renderUI();
+
+ tutorialStepIndex++;
+ selectedIndices = [];
+ document.getElementById('tutorial-guide-panel').classList.remove('hidden');
+ updateTutorialGuideUI();
+ }, 1100);
+ }, 1500);
+ }, 700);
+ return;
+ }
+
  tutorialStepIndex++;
  selectedIndices = [];
 
  if (tutorialStepIndex >= TUTORIAL_STEPS.length) {
  isTutorialMode = false;
  clearTutorialHighlights();
- document.getElementById('tutorial-guide-panel').classList.add('hidden');
+ const guidePanel = document.getElementById('tutorial-guide-panel');
+ guidePanel.classList.add('hidden');
+ guidePanel.classList.remove('sim-battle-pos');
  document.getElementById('cpu-container-group').style.visibility = 'visible';
- triggerSpecialCutin('🎉 チュートリアル完了！', '基本も特殊カードもバッチリ！本番バトルに挑戦しよう！');
+ triggerSpecialCutin('🎉 チュートリアル完了！', '基本も模擬対戦もバッチリ！本番バトルに挑戦しよう！');
  setTimeout(() => {
  returnToHome();
  }, 1800);
  return;
  }
 
- // STEP 4（山札を引く）開始時の手札：STEP 6で「詩（言＋寺）」、STEP 8で場の「詩（青色）」に繋げて出せる「使（亻＋吏）」を用意
+ // STEP 3（3枚合体「湖」）開始時の調整：場が緑色の「柱」なので、緑色の部首「氵」＋「古」＋「月」の「湖」がそのまま緑色つながりで出せる！
+ if (tutorialStepIndex === 2) {
+ // 手札が「氵」「古」「月」の3枚になっている状態
+ }
+
+ // STEP 4（山札を引く）開始時の手札セット：
+ // 後半の模擬戦（STEP 7「詩（言＋寺）」、STEP 9「使（亻＋吏）」）で使う4枚を持たせておく
  if (tutorialStepIndex === 3) {
  players[0] = [
  { type: 'PART', value: '言', bushu: '言' },
@@ -2707,8 +2822,22 @@ function advanceTutorialStep() {
  ];
  deck = [
  { type: 'PART', value: '火', bushu: '禾' },
- { type: 'SPECIAL', value: '飛', effect: 'SKIP' }
+ { type: 'PART', value: '口', bushu: '禾' },
+ { type: 'SPECIAL', value: '引', effect: 'DRAW2' }
  ];
+ }
+
+ // STEP 5（後半1/5：模擬対戦スタート）開始時：
+ // 前のステップで引いた「引（ドロー2）」を出した状態からCPU 1のターンへ繋げる
+ if (tutorialStepIndex === 4) {
+ players[0] = [
+ { type: 'PART', value: '言', bushu: '言' },
+ { type: 'PART', value: '寺', bushu: '言' },
+ { type: 'PART', value: '亻', bushu: '亻' },
+ { type: 'PART', value: '吏', bushu: '亻' }
+ ];
+ turn = 1;
+ updateTurnDisplay();
  }
 
  renderUI();
@@ -2723,13 +2852,15 @@ function showTutorialHintBanner(text) {
  setTimeout(() => {
  banner.classList.add('hidden');
  banner.innerText = defaultText;
- }, 2000);
+ }, 2200);
 }
 
 function startGameFromHome() {
  isTutorialMode = false;
  clearTutorialHighlights();
- document.getElementById('tutorial-guide-panel').classList.add('hidden');
+ const guidePanel = document.getElementById('tutorial-guide-panel');
+ guidePanel.classList.add('hidden');
+ guidePanel.classList.remove('sim-battle-pos');
  document.getElementById('cpu-container-group').style.visibility = 'visible';
  document.getElementById('home-screen').classList.add('hidden');
  initGame();
@@ -2744,7 +2875,9 @@ function returnToHome() {
  isWildSelecting = false;
  isTutorialMode = false;
  clearTutorialHighlights();
- document.getElementById('tutorial-guide-panel').classList.add('hidden');
+ const guidePanel = document.getElementById('tutorial-guide-panel');
+ guidePanel.classList.add('hidden');
+ guidePanel.classList.remove('sim-battle-pos');
  document.getElementById('cpu-container-group').style.visibility = 'visible';
  document.getElementById('result-modal').classList.add('hidden');
  document.getElementById('info-modal').classList.add('hidden');
@@ -2986,7 +3119,9 @@ function startTimer() {
 }
 
 function updateTimerDisplay() {
- document.getElementById('timer-value-num').innerText = isTutorialMode ? '練習' : timeRemaining;
+ document.getElementById('timer-value-num').innerText = isTutorialMode
+ ? (TUTORIAL_STEPS[tutorialStepIndex] && TUTORIAL_STEPS[tutorialStepIndex].isSimBattle ? '模擬戦' : '練習')
+ : timeRemaining;
 }
 
 function handleTimeUp() {
@@ -3180,6 +3315,10 @@ function toggleCardSelect(index) {
 
  if (isTutorialMode) {
  const step = TUTORIAL_STEPS[tutorialStepIndex];
+ if (step.actionType === 'PAUSE_INFO') {
+ showTutorialHintBanner('まずはガイドの「次へ ➔」ボタンを押して相手の動きを見てみよう！');
+ return;
+ }
  if (step.actionType === 'DRAW_DECK') {
  showTutorialHintBanner('今は指差し中の右上の「山札」をタップしてカードを引いてみよう！');
  return;
@@ -3274,7 +3413,7 @@ function submitSelectedCards() {
  const values = selectedCards.map(c => c.value);
  const matched = findMatchingKanji(values);
  if (!matched || matched.kanji !== step.targetKanji || !checkPlayedCardsValid(selectedCards)) {
- showTutorialHintBanner(`指差し中の「${step.targetCardValues.join('」と「')}」の2枚を選んで確定しよう！`);
+ showTutorialHintBanner(`指差し中の「${step.targetCardValues.join('」「')}」の${step.targetCardValues.length}枚を選んで確定しよう！`);
  return;
  }
  selectedIndices.sort((a,b) => b - a).forEach(i => players[0].splice(i, 1));
@@ -3282,18 +3421,6 @@ function submitSelectedCards() {
  processPlayedCards(selectedCards, 0);
  renderUI();
  setTimeout(() => advanceTutorialStep(), 750);
- return;
- } else if (step.actionType === 'PLAY_SPECIAL') {
- if (selectedCards.length !== 1 || selectedCards[0].type !== 'SPECIAL' || selectedCards[0].effect !== step.targetEffect) {
- showTutorialHintBanner('虹色の「飛（スキップ）」カードを1枚だけ選んで確定しよう！');
- return;
- }
- selectedIndices.sort((a,b) => b - a).forEach(i => players[0].splice(i, 1));
- selectedIndices = [];
- processPlayedCards(selectedCards, 0);
- turn = 0;
- renderUI();
- setTimeout(() => advanceTutorialStep(), 1300);
  return;
  } else {
  showTutorialHintBanner('上のガイドの指示どおりに操作してみよう！');
@@ -3592,15 +3719,44 @@ function drawFromDeckPlayer() {
  if (isTutorialMode) {
  const step = TUTORIAL_STEPS[tutorialStepIndex];
  if (step.actionType !== 'DRAW_DECK') {
- showTutorialHintBanner('今は手札からカードを出してみよう！');
+ showTutorialHintBanner('今はガイドの指示どおりに操作してみよう！');
  return;
  }
- if (deck.length > 0) {
- players[0].push(deck.pop());
- }
+
+ // 前半 4/4：山札から引いた「引（ドロー2）」を自動で出して色・部首フリーを見せる演出
+ if (tutorialStepIndex === 3) {
+ const drawnCard = deck.length > 0 ? deck.pop() : { type: 'SPECIAL', value: '引', effect: 'DRAW2' };
+ players[0].push(drawnCard);
  selectedIndices = [];
  renderUI();
- setTimeout(() => advanceTutorialStep(), 550);
+
+ setTimeout(() => {
+ players[0].pop();
+ topCard = drawnCard;
+ activeParts = [];
+ wildSpecifiedBushu = null;
+ triggerSpecialCutin('引 特殊カード！', '1枚だけで出せて、次は色・部首フリーになる！');
+ renderUI();
+ setTimeout(() => advanceTutorialStep(), 1550);
+ }, 600);
+ return;
+ }
+
+ // 後半 2/5（STEP 6）：CPU 2からのドロー2攻撃を受けて山札から2枚引く体験
+ if (tutorialStepIndex === 5) {
+ const hitAmount = pendingDrawCount || 2;
+ if (deck.length >= 2) {
+ players[0].push(deck.pop());
+ players[0].push(deck.pop());
+ }
+ pendingDrawCount = 0;
+ selectedIndices = [];
+ renderUI();
+ triggerDrawHitBanner(0, hitAmount, () => {
+ advanceTutorialStep();
+ });
+ return;
+ }
  return;
  }
 
