@@ -1196,7 +1196,7 @@ position: absolute;
  </div>
  <div class="tut-guide-body">
  <div class="tut-step-header">
- <span class="tut-step-badge" id="tut-step-badge">STEP 1 / 9</span>
+ <span class="tut-step-badge" id="tut-step-badge">前半 1/4【基本】</span>
  <span class="tut-step-title" id="tut-step-title">パーツを合体させて漢字を作ろう！</span>
  </div>
  <div class="tut-step-desc" id="tut-step-desc">手札の「氵」と「青」をタップして選び、「カードを確定」を押してみよう！</div>
@@ -2480,8 +2480,8 @@ const TUTORIAL_STEPS = [
  {
  badge: '前半 3/4【3枚合体】',
  isSimBattle: false,
- title: '3枚合体＆同じパーツがあれば色違いでもOK！',
- desc: '次は青色の部首「氵」ですが、場の「柱」と<em>同じ部首の仲間</em>ではありません。でも<em>3枚</em>の「<em>氵</em>」「<em>古</em>」「<em>月</em>」を合体させると「<em>湖</em>」が完成します！<br>（※「氵」は場の「湯」と同じ水系・または色違いでもパーツ共通で出せるよ！）',
+ title: '3枚合体で漢字を作ってみよう！',
+ desc: '次は3枚合体に挑戦！<em>緑色の部首「氵」</em>と「<em>古</em>」「<em>月</em>」の<em>3枚</em>を合体させると「<em>湖</em>」が完成します！<br>場の「柱」と同じ緑色なのでそのまま出せるよ！',
  actionType: 'PLAY_COMBO',
  targetKanji: '湖',
  targetCardValues: ['氵', '古', '月'],
@@ -2516,7 +2516,7 @@ const TUTORIAL_STEPS = [
  badge: '後半 3/5【模擬対戦】',
  isSimBattle: true,
  title: '自分のターン！残り2枚以下になる一手を打とう',
- desc: 'ドロー後は再び特殊フリー状態です！今のうちに漢字を出して手札を減らそう。<br>「<em>言</em>」と「<em>寺</em>」を選んで「<em>詩</em>」を場に出してみよう！',
+ desc: '手札は4枚！ドロー後は再び特殊フリー状態です。<br>「<em>言</em>」と「<em>寺</em>」を選んで「<em>詩</em>」を出し、手札を<em>残り2枚</em>にしよう！',
  actionType: 'PLAY_COMBO',
  targetKanji: '詩',
  targetCardValues: ['言', '寺'],
@@ -2579,7 +2579,7 @@ function startTutorialMode() {
  // 前半（STEP 1〜3）用の手札：
  // STEP 1: 「氵」「青」→「清」（2枚合体）
  // STEP 2: 「木（緑）」「主（青）」→「柱」（部首の色優先）
- // STEP 3: 「氵（緑）」「古（緑）」「月（緑）」→「湖」（3枚合体＆「氵」共通パーツで場の緑「柱」にもつながるよう、STEP 3開始時に場の「柱」に「氵」を含めるか色を合わせる調整）
+ // STEP 3: 「氵（緑）」「古（緑）」「月（緑）」→「湖」（3枚合体）
  players[0] = [
  { type: 'PART', value: '氵', bushu: '氵' },
  { type: 'PART', value: '青', bushu: '氵' },
@@ -2609,8 +2609,8 @@ function startTutorialMode() {
  ];
 
  deck = [
- { type: 'PART', value: '火', bushu: '禾' },
- { type: 'PART', value: '口', bushu: '禾' },
+ { type: 'PART', value: '吏', bushu: '亻' },
+ { type: 'PART', value: '亻', bushu: '亻' },
  { type: 'SPECIAL', value: '引', effect: 'DRAW2' }
  ];
 
@@ -2806,35 +2806,25 @@ function advanceTutorialStep() {
  return;
  }
 
- // STEP 3（3枚合体「湖」）開始時の調整：場が緑色の「柱」なので、緑色の部首「氵」＋「古」＋「月」の「湖」がそのまま緑色つながりで出せる！
- if (tutorialStepIndex === 2) {
- // 手札が「氵」「古」「月」の3枚になっている状態
- }
-
- // STEP 4（山札を引く）開始時の手札セット：
- // 後半の模擬戦（STEP 7「詩（言＋寺）」、STEP 9「使（亻＋吏）」）で使う4枚を持たせておく
+ // STEP 4（前半 4/4：山札を引く）開始時の手札セット：
+ // 模擬戦開始時は手札2枚（「言」「寺」）にしておき、STEP 6のドロー2で「亻」「吏」の2枚を引いて合計4枚にする
  if (tutorialStepIndex === 3) {
  players[0] = [
  { type: 'PART', value: '言', bushu: '言' },
- { type: 'PART', value: '寺', bushu: '言' },
- { type: 'PART', value: '亻', bushu: '亻' },
- { type: 'PART', value: '吏', bushu: '亻' }
+ { type: 'PART', value: '寺', bushu: '言' }
  ];
  deck = [
- { type: 'PART', value: '火', bushu: '禾' },
- { type: 'PART', value: '口', bushu: '禾' },
+ { type: 'PART', value: '吏', bushu: '亻' },
+ { type: 'PART', value: '亻', bushu: '亻' },
  { type: 'SPECIAL', value: '引', effect: 'DRAW2' }
  ];
  }
 
- // STEP 5（後半1/5：模擬対戦スタート）開始時：
- // 前のステップで引いた「引（ドロー2）」を出した状態からCPU 1のターンへ繋げる
+ // STEP 5（後半 1/5：模擬対戦スタート）開始時：
  if (tutorialStepIndex === 4) {
  players[0] = [
  { type: 'PART', value: '言', bushu: '言' },
- { type: 'PART', value: '寺', bushu: '言' },
- { type: 'PART', value: '亻', bushu: '亻' },
- { type: 'PART', value: '吏', bushu: '亻' }
+ { type: 'PART', value: '寺', bushu: '言' }
  ];
  turn = 1;
  updateTurnDisplay();
@@ -3062,15 +3052,40 @@ function generateOptimized90Deck() {
  return cardPool;
 }
 
+/* 初期手札配布（各プレイヤーの特殊カードは最大2枚以内に制限） */
 function dealBalancedInitialHands() {
  players = [[], [], [], []];
- 
-for (let p = 0; p < 4; p++) {
+
+ for (let p = 0; p < 4; p++) {
  let hand = [];
+ let specialCount = 0;
+
  while (hand.length < 7 && deck.length > 0) {
- hand.push(deck.pop());
+ const card = deck.pop();
+
+ if (card.type === 'SPECIAL') {
+ if (specialCount >= 2) {
+ // すでに特殊カードが2枚ある場合は、山札から通常カードを探して入れ替える
+ const normalIdx = deck.findIndex(c => c.type !== 'SPECIAL');
+ if (normalIdx > -1) {
+ const normalCard = deck.splice(normalIdx, 1)[0];
+ deck.unshift(card); // 特殊カードは山札の底へ戻す
+ hand.push(normalCard);
+ continue;
+ }
+ }
+ specialCount++;
+ }
+
+ hand.push(card);
  }
  players[p] = hand;
+ }
+
+ // 戻したカードが偏らないよう山札を再度シャッフル
+ for (let i = deck.length - 1; i > 0; i--) {
+ const j = Math.floor(Math.random() * (i + 1));
+ [deck[i], deck[j]] = [deck[j], deck[i]];
  }
 }
 
