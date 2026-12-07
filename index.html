@@ -2451,7 +2451,7 @@ function requestPlayerHint() {
 /* =========================================================
    ハイブリッド型チュートリアル管理システム
    前半（STEP 1〜4）：基本操作体験（2枚・3枚合体・部首色優先・山札＆特殊）
-   後半（STEP 5〜9）：CPU模擬対戦（大事な場面で一時停止して実戦体験）
+   後半（STEP 5〜9）：CPU模擬対戦（2枚→4枚→2枚でBŪSHU!宣言→0枚勝利）
    ========================================================= */
 let isTutorialMode = false;
 let tutorialStepIndex = 0;
@@ -2621,7 +2621,6 @@ function startTutorialMode() {
  document.getElementById('settings-screen').classList.add('hidden');
  document.getElementById('wild-modal').classList.add('hidden');
 
- // 前半は基本練習に集中するためCPU表示を控えめに、後半でCPUを強調表示
  document.getElementById('cpu-container-group').style.visibility = 'hidden';
 
  const guidePanel = document.getElementById('tutorial-guide-panel');
@@ -2741,8 +2740,11 @@ function applyTutorialHighlights() {
  deckBtn.classList.add('tutorial-highlight');
  addFingerPointer(deckBtn);
  } else if (step.actionType === 'DECLARE_BUSHU') {
+ // 手札が2枚以下のときだけ「BŪSHU!」ボタンに誘導する
+ if (players[0].length <= 2) {
  bushuBtn.classList.add('tutorial-highlight');
  addFingerPointer(bushuBtn);
+ }
  }
 }
 
@@ -2758,7 +2760,7 @@ function advanceTutorialStep() {
  turn = 1;
  updateTurnDisplay();
  setTimeout(() => {
- players[1].splice(0, 2); // 残り2枚にする
+ players[1].splice(0, 2);
  bushuDeclared[1] = true;
  triggerCpuPressBushuButton(1);
  processPlayedCards([
@@ -2774,7 +2776,6 @@ function advanceTutorialStep() {
  setTimeout(() => {
  players[2].splice(0, 1);
  processPlayedCards([{ type: 'SPECIAL', value: '引', effect: 'DRAW2' }], 2);
- // プレイヤーのターンに戻して一時停止
  turn = 0;
  updateTurnDisplay();
  renderUI();
@@ -2807,7 +2808,7 @@ function advanceTutorialStep() {
  }
 
  // STEP 4（前半 4/4：山札を引く）開始時の手札セット：
- // 模擬戦開始時は手札2枚（「言」「寺」）にしておき、STEP 6のドロー2で「亻」「吏」の2枚を引いて合計4枚にする
+ // 手札2枚（「言」「寺」）＋山札トップが「引（ドロー2）」
  if (tutorialStepIndex === 3) {
  players[0] = [
  { type: 'PART', value: '言', bushu: '言' },
@@ -2826,8 +2827,21 @@ function advanceTutorialStep() {
  { type: 'PART', value: '言', bushu: '言' },
  { type: 'PART', value: '寺', bushu: '言' }
  ];
+ deck = [
+ { type: 'PART', value: '吏', bushu: '亻' },
+ { type: 'PART', value: '亻', bushu: '亻' }
+ ];
  turn = 1;
  updateTurnDisplay();
+ }
+
+ // STEP 8（後半 4/5：BŪSHU!宣言）開始時：必ず手札2枚（「亻」「吏」）の状態を保証
+ if (tutorialStepIndex === 7) {
+ players[0] = [
+ { type: 'PART', value: '亻', bushu: '亻' },
+ { type: 'PART', value: '吏', bushu: '亻' }
+ ];
+ bushuDeclared[0] = false;
  }
 
  renderUI();
@@ -3065,11 +3079,10 @@ function dealBalancedInitialHands() {
 
  if (card.type === 'SPECIAL') {
  if (specialCount >= 2) {
- // すでに特殊カードが2枚ある場合は、山札から通常カードを探して入れ替える
  const normalIdx = deck.findIndex(c => c.type !== 'SPECIAL');
  if (normalIdx > -1) {
  const normalCard = deck.splice(normalIdx, 1)[0];
- deck.unshift(card); // 特殊カードは山札の底へ戻す
+ deck.unshift(card);
  hand.push(normalCard);
  continue;
  }
@@ -3082,7 +3095,6 @@ function dealBalancedInitialHands() {
  players[p] = hand;
  }
 
- // 戻したカードが偏らないよう山札を再度シャッフル
  for (let i = deck.length - 1; i > 0; i--) {
  const j = Math.floor(Math.random() * (i + 1));
  [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -3345,16 +3357,13 @@ function toggleCardSelect(index) {
  }
 
  if (clickedCard.type === 'SPECIAL') {
- // 特殊カードは1枚だけ選択可能
  selectedIndices = selectedIndices.includes(index) ? [] : [index];
  } else {
- // 通常カード選択時は特殊カードの選択を解除
  selectedIndices = selectedIndices.filter(i => players[0][i] && players[0][i].type !== 'SPECIAL');
  const pos = selectedIndices.indexOf(index);
  if (pos > -1) {
  selectedIndices.splice(pos, 1);
  } else {
- // 通常カードは最大3枚まで（4枚以上は選択できない）
  if (selectedIndices.length >= 3) {
  const msgL1 = document.getElementById('msg-line1');
  const msgL2 = document.getElementById('msg-line2');
@@ -3549,7 +3558,7 @@ function declareBushu() {
 
  if (isTutorialMode) {
  const step = TUTORIAL_STEPS[tutorialStepIndex];
- if (step.actionType !== 'DECLARE_BUSHU') {
+ if (step.actionType !== 'DECLARE_BUSHU' || players[0].length > 2) {
  showTutorialHintBanner('「BŪSHU!」は手札が2枚以下になった時に宣言するよ！');
  return;
  }
@@ -3757,13 +3766,16 @@ function drawFromDeckPlayer() {
  return;
  }
 
- // 後半 2/5（STEP 6）：CPU 2からのドロー2攻撃を受けて山札から2枚引く体験
+ // 後半 2/5（STEP 6）：CPU 2からのドロー2攻撃を受けて山札から2枚引く体験（手札2枚→4枚）
  if (tutorialStepIndex === 5) {
  const hitAmount = pendingDrawCount || 2;
- if (deck.length >= 2) {
- players[0].push(deck.pop());
- players[0].push(deck.pop());
- }
+ players[0] = [
+ { type: 'PART', value: '言', bushu: '言' },
+ { type: 'PART', value: '寺', bushu: '言' },
+ { type: 'PART', value: '亻', bushu: '亻' },
+ { type: 'PART', value: '吏', bushu: '亻' }
+ ];
+ deck = [];
  pendingDrawCount = 0;
  selectedIndices = [];
  renderUI();
